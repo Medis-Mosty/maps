@@ -77,31 +77,30 @@
   .person-avatar { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
   /* ── Leaflet popup ── */
-  .leaflet-popup-content-wrapper { padding: 0 !important; border-radius: 8px !important; box-shadow: 0 4px 24px rgba(0,0,0,.2) !important; overflow: hidden; }
+  .leaflet-popup-content-wrapper { padding: 0 !important; border-radius: 8px !important; box-shadow: 0 4px 20px rgba(0,0,0,.18) !important; overflow: hidden; }
   .leaflet-popup-content { margin: 0 !important; }
   .leaflet-popup-tip-container { display: none; }
+  .leaflet-popup-close-button { display: none !important; }
 
   /* ── Info card ── */
-  .info-card { background: #fff; border-radius: 8px; padding: 14px 16px; min-width: 260px; max-width: 310px; font-family: 'Segoe UI', system-ui, sans-serif; border-top: 3px solid #e8a020; position: relative; }
-  .info-card-close { position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 15px; cursor: pointer; color: #a0aec0; }
-  .info-card-close:hover { color: #1a3a5c; }
-  .info-card-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; padding-right: 18px; }
-  .info-card-title { font-size: 13px; font-weight: 700; color: #1a202c; line-height: 1.35; flex: 1; }
+  .info-card { background: #fff; border-radius: 8px; padding: 12px 14px; min-width: 260px; max-width: 310px; font-family: 'Segoe UI', system-ui, sans-serif; border-top: 4px solid #e8a020; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,.18); }
+  .info-card-close { position: absolute; top: 7px; right: 9px; background: none; border: none; font-size: 14px; cursor: pointer; color: #6b7280; line-height: 1; padding: 2px 4px; border-radius: 3px; }
+  .info-card-close:hover { color: #1a202c; background: #f0f2f5; }
+  .info-card-title { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.35; padding-right: 22px; margin-bottom: 10px; }
   .info-card table { width: 100%; border-collapse: collapse; }
-  .info-card td { font-size: 11.5px; padding: 3.5px 0; vertical-align: top; color: #4a5568; }
-  .info-card td:first-child { color: #8492a6; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: .4px; width: 85px; padding-right: 8px; padding-top: 5px; }
-  .info-card-actions { margin-top: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .card-btn { flex: 1; font-size: 11px; font-weight: 600; padding: 6px 8px; border-radius: 5px; border: none; cursor: pointer; text-decoration: none; text-align: center; display: inline-block; transition: opacity .15s; min-width: 75px; }
+  .info-card td { font-size: 11.5px; padding: 3px 0; vertical-align: top; color: #1e293b; }
+  .info-card td:first-child { color: #475569; font-weight: 600; text-transform: uppercase; font-size: 9.5px; letter-spacing: .5px; width: 88px; padding-right: 8px; padding-top: 4px; }
+  .info-card-actions { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .card-btn { flex: 1; font-size: 12px; font-weight: 700; padding: 10px 10px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; transition: opacity .15s; min-width: 90px; min-height: 44px; gap: 6px; }
   .card-btn:hover { opacity: .85; }
-  .btn-teams { background: #5b5fc7; color: #fff; }
-  .btn-sp    { background: #0078d4; color: #fff; }
-  .btn-edit  { background: #f0f2f5; color: #1a3a5c; border: 1px solid #dde1e7; }
+  .card-btn * { color: inherit !important; }
+  .btn-teams { background: #e8e8f9; color: #3b3f9e !important; }
+  .btn-sp    { background: #cce4f7; color: #005a9e !important; }
 
   /* ── Markers ── */
-  .site-marker { width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.9); }
-  .site-marker-inner { transform: rotate(45deg); font-size: 13px; line-height: 1; }
+  /* Marker colours — geometry and SVG set inline by makeIcon() */
   .m-tender   { background: #1e40af; }
-  .m-priprava { background: #d97706; }
+  .m-priprava { background: #b45309; }
   .m-realizace{ background: #1a6640; }
   .m-zaruka   { background: #9d174d; }
   .m-uzavreno { background: #6b7280; }
@@ -158,7 +157,7 @@ const CONFIG = {
   // Paste your Power Automate HTTP trigger URL here
   flowUrl: "https://defaultfcd852a482db4c448307379e167644.89.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/3882cee51c1949f49bad460c99cf2add/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=e_8ikAS2JfuFDUuYQI585L_MLsLdokYX7TCI7_tUVKo",
 
-  // Used only for the "Upravit" edit link in popups
+  // SharePoint site URL and list name
   siteUrl:  "https://czmedis.sharepoint.com/sites/OZ_MOSTY",
   listName: "NewTeamRequests"
 };
@@ -173,8 +172,21 @@ const STATUS_CSS = {
   'Záruka':          'zaruka',
   'Uzavřeno':        'uzavreno'
 };
-const MARKER_EMOJI = {
-  tender: '📋', priprava: '📐', realizace: '🏗', zaruka: '🔍', uzavreno: '✓'
+
+// Rasterized PNG icons per status (white on transparent, 22×22)
+const MARKER_PNGS = {
+  tender: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAABsklEQVQ4jaXVP2sVQRQF8BcwPkJIxEKIJBb+Cy9pIkJAkkb8DBaClYWJ+CcgfgXBwq8gmNYoGNJoYyxEjQpJY5MmgqKCoCGWGvxZ7Czct+zb7OqBKebec8/OnTkz22rVABaxm8b9OjVlIm0s4EKa9yfBHLvobyo6hvUgMpXiN/A8jWsV9X2YxmAxcTeIbuNww04fp9q1YvIcfmIN4w1EB/AkLOpT3doq0UE8C6I7mG3hADbwAScaig7jRRD9gek8OR8Scym2Hx30VYgexJtQ+w2nIuFhSE6k2NM0f4R2ieih1GWOL5gskuZk3lwOsa1QtIqhkBvB+5D/2POgFXyHWZndcrzDMUxiM8S3cLTqEPaVxKbwVW9s4kjPReISfmGphHS8sMIcGxgp4S+nbb3cwoNQMFFCHsJN2SGvyN6RgRJeJ+gs5YeX40rP/doDum07n5v8LT6j8x/CJ2WX7CWG/1Wn8Vdn8B2v1HiEMC67fTs4W0W8HfZpu8xOgTum2+t3qoRHdV/VMym+kLp4jVspdjrw1jG6V3ttXMfFNC/+mv7kdsN5XFXyntQC7uF3Got1av4CVWUN41RcTJwAAAAASUVORK5CYII=',
+  priprava: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAAB6klEQVQ4jaWUz0tUURiG30MzOUqCpEFQE0Utgn5sAtFluwlauGgjuBjoDxjbSUFu/CfCgsgQiWjpQoXatZgWBmqbkQEtImcWaiJOi3la3O/S8XruzA0/mM37ve8z33c45zoFCshJeihpTNKwpEuS8pJ+SapKWpS04Jw7CuWDBTwANvhXf4DvQB049PSfQDkL0AHTQNuCH4AS0ON5zgAjwCzQMt88kO8EnjbjDnA/wyB3gDXLvAdc2vptg14P9G8CowH9PLBq8CfJZs7OtJ02KfAZ2A9NBdwAflt/0G+MxWfaYe145ZPrRv0Z6z/zxdcmlk4BLtrGVV/8ZleqJxTKAjbPR2DDF3aB7Q6By8CPDOA8cM4XDoF6wNgHPAcODPolDZr2T3WD5xJ6fI32gSmgYHo/sAlUEv6K6f2x8M4AownjW+AFcDGh3zL/MnDP+y2Zfjs2lk14mWG7a94mabUKXBVQIPqgtIC7XcArXaBxrSSnXsd/PSfBRxnBLeeF5iWNS/oq6ZFzrhYAI6kp6VWHxR5LGvJDeaKvFERvfwYoJsHAepfjWrMBjokOmCS6YnF9As6eCuw1B4GnQBWoYS8K2AOaQG9KrhdoALupTzQlOCdpQlJD0lbAckXSBUlz/8MVMAC8sclDtWf9gb+EWiNGXrdhdwAAAABJRU5ErkJggg==',
+  realizace: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAACMElEQVQ4jY3V24tOURjH8f0OkiaMiMIUZhziUm4dovkPXHAp+QuEcu00jOOkXGmUnOKKuHEapOZGDUVohGGEMZPT5NTHxX7eZrVnvy+rdq1+z29993qedcqyLMvQhhcYQjumZiUNFWzEZQziJx5jZZm5DT/wG1/l7R02o5L4ZqLbaBvCq+jfLQP3BXQ9puEIfsWArvBMxoPQbmAFJuFKaMfLwB/wDdMTbSmexaBW7Ir+eYxDI66H1oOmMvCeMHQW9M7QV0dpBjEtYl0Ru4Mpoc3AadzDqmqaA5H+sgR8LAavwVosD70pSvccjaHNwsOk/o+qkE0hPMeJ+B5VwYVM5lQXTL5L5uJJaOdikiPpNjqpvN2uzizx9kSsF5+ifwoTMIwPxXq3YF3y3awBb47YH3zBTjRE2eDamMUs/KixFjyJV6I/EffDu6Eu+H/giW93eLrRUAu2GE/RXgLvlR//z7iE5vDswC3MrAd9G5CthZn3hv5dvrehHwv/lXYKbS+J9wd0QSxWRwJfVAu6JIHuq+EZDk9Dou2PMW/GwOtBsQVt0b8YnoMFz1i4/OQMRGBvYcDB0K8m3jehdRS87Ql8doYLxZrKT9ehssXBotDKZn4g9DOZ/MIeqNYtoIfD8BqtJbVemMAPGT0kDXiPjxleyu/jeRiPo/WgNeBH5Pf0fPmu6cuwLYIj8TfyJ6elFjSBt8YExNiR6G+rpr5Vfk1+wlnM/hc0gc+RvyzDkf12VP4C3cB/G8FkWlsAAAAASUVORK5CYII=',
+  zaruka: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAAB7klEQVQ4jZ2VO2iUQRRGz6y7amFjoYVPCASTrJVptFIQGxs7CxsFC1EIgi+wtQl2QrBQAiGdCjY2grgKPlAEuxAIumtUEKuoGwxGkhyLnZVx+R+LFwb+ufe7596ZYeaHDFO3qTfV9+qq/9ovtaXeVkey8jNNHVS/RsiS2uwZn5MiK+qlfsEvYtJ1dWNGfCTGm2o7fo+XQXdH4fMCTRd8Tx1Wv5TC1ap6QR3qBxznQ33ByywB3018Kfxib0JdvaJeUw8XgAci4FGPf1j9EQ90JETnGWACqCXaKeB0CMEeQAWYB7YDDeB7Eh4FBoBJ1D3qsvpNPaseV2djVydzuj6gfjLfWqhjcXI+SdwXfQ8LtqQSmxrtGR/U5SqwOWoXk7zud40cCyGsAXMZBX8Cte6yVOfVQ+petRF9l6P4VsGy2+r+BDyjrlVDCK/UCWAMeJoUf03nQAHeAW9zml8CFvL2q57Rybm8bSiyvx33IdwCHARCjmQReBxCWEmdpWDgBnCiRHMMeFAEfga8AdKncJzOhViXA10AnmRG1K3qSzsPfFW9rx4p6TKP1VR//09uEXSXnT/ObOYeq6eADcBUCKGv6upO4A5QAaYzT1qdAepAG2gBqyXcTcBghDaAo3nVd6iT6seCG5faijqnXlXXA/wBPd58OdI/S2UAAAAASUVORK5CYII=',
+  uzavreno: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAABsklEQVQ4jaXVP2sVQRQF8BcwPkJIxEKIJBb+Cy9pIkJAkkb8DBaClYWJ+CcgfgXBwq8gmNYoGNJoYyxEjQpJY5MmgqKCoCGWGvxZ7Czct+zb7OqBKebec8/OnTkz22rVABaxm8b9OjVlIm0s4EKa9yfBHLvobyo6hvUgMpXiN/A8jWsV9X2YxmAxcTeIbuNww04fp9q1YvIcfmIN4w1EB/AkLOpT3doq0UE8C6I7mG3hADbwAScaig7jRRD9gek8OR8Scym2Hx30VYgexJtQ+w2nIuFhSE6k2NM0f4R2ieih1GWOL5gskuZk3lwOsa1QtIqhkBvB+5D/2POgFXyHWZndcrzDMUxiM8S3cLTqEPaVxKbwVW9s4kjPReISfmGphHS8sMIcGxgp4S+nbb3cwoNQMFFCHsJN2SGvyN6RgRJeJ+gs5YeX40rP/doDum07n5v8LT6j8x/CJ2WX7CWG/1Wn8Vdn8B2v1HiEMC67fTs4W0W8HfZpu8xOgTum2+t3qoRHdV/VMym+kLp4jVspdjrw1jG6V3ttXMfFNC/+mv7kdsN5XFXyntQC7uF3Got1av4CVWUN41RcTJwAAAAASUVORK5CYII=',
+};
+const MARKER_COLOURS = {
+  tender:    '#1e40af',
+  priprava:  '#b45309',
+  realizace: '#1a6640',
+  zaruka:    '#9d174d',
+  uzavreno:  '#6b7280'
 };
 
 // ════════════════════════════════════════════════════════════════════════
@@ -316,7 +328,6 @@ function mapItem(item) {
     teamsUrl:         href(item.OdkazTeamsy),
     sharepointUrl:    href(item.SharePointLink),
     kd:               item.KD             || '',
-    editUrl: `${CONFIG.siteUrl}/lists/${CONFIG.listName}/DispForm.aspx?ID=${item.Id}`
   };
 }
 
@@ -324,12 +335,21 @@ function mapItem(item) {
 //  MARKER
 // ════════════════════════════════════════════════════════════════════════
 function makeIcon(status) {
-  const css  = STATUS_CSS[status] || 'priprava';
-  const emoji = MARKER_EMOJI[css] || '🏗';
+  const css   = STATUS_CSS[status] || 'priprava';
+  const color = MARKER_COLOURS[css];
+  const png   = MARKER_PNGS[css] || MARKER_PNGS.realizace;
   return L.divIcon({
     className: '',
-    html: `<div class="site-marker m-${css}"><div class="site-marker-inner">${emoji}</div></div>`,
-    iconSize: [32,32], iconAnchor: [16,32], popupAnchor: [0,-34]
+    html: `<div style="
+        background:${color};
+        width:36px;height:36px;
+        border-radius:50%;
+        border:2.5px solid rgba(255,255,255,.95);
+        box-shadow:0 2px 8px rgba(0,0,0,.4);
+        display:flex;align-items:center;justify-content:center;">
+      <img src="${png}" width="20" height="20" style="display:block;pointer-events:none;" />
+    </div>`,
+    iconSize: [36,36], iconAnchor: [18,18], popupAnchor: [0,-22]
   });
 }
 
@@ -363,34 +383,34 @@ function invClass(investor) {
 // ════════════════════════════════════════════════════════════════════════
 function buildPopup(s) {
   const optRow = (label, val) => val ? `<tr><td>${label}</td><td>${val}</td></tr>` : '';
-  const teamsBtn = s.teamsUrl !== '#'
-    ? `<a class="card-btn btn-teams" href="${s.teamsUrl}" target="_blank">📋 Teams</a>` : '';
-  const spBtn = s.sharepointUrl !== '#'
-    ? `<a class="card-btn btn-sp" href="${s.sharepointUrl}" target="_blank">📁 SharePoint</a>` : '';
 
-  return `<div class="info-card">
-    <button class="info-card-close"
-      onclick="this.closest('.leaflet-popup').querySelector('.leaflet-popup-close-button').click()">✕</button>
-    <div class="info-card-header">
-      <div class="info-card-title">${s.name}</div>
-    </div>
+  // Top border colour matches the phase
+  const borderColor = MARKER_COLOURS[STATUS_CSS[s.status]] || '#e8a020';
+
+  const teamsBtn = s.teamsUrl !== '#'
+    ? `<a class="card-btn btn-teams" href="${s.teamsUrl}" target="_blank"><img src="data:image/png;base64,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" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-right:5px;flex-shrink:0">Teams</a>` : '';
+  const spBtn = s.sharepointUrl !== '#'
+    ? `<a class="card-btn btn-sp" href="${s.sharepointUrl}" target="_blank"><img src="data:image/png;base64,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" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-right:5px;flex-shrink:0">SharePoint</a>` : '';
+
+  // Close button triggers Leaflet popup close
+  const closeBtn = `<button class="info-card-close" onclick="map.closePopup()">✕</button>`;
+
+  return `<div class="info-card" style="border-top-color:${borderColor}">
+    ${closeBtn}
+    <div class="info-card-title">${s.name}</div>
     <table>
       ${optRow('č. IPOS', s.ipos ? `<span style="font-family:monospace;font-size:11px">${s.ipos}</span>` : '')}
       <tr><td>Stav</td><td><span class="${badgeClass(s.status)}">${s.status || '—'}</span></td></tr>
       ${optRow('Investor', s.investor ? `<span class="${invClass(s.investor)}">${s.investor}</span>` : '')}
       <tr><td>Stavbyvedoucí</td><td>${renderChips(s.stavbyveduci)}</td></tr>
-      ${s.technolog.length ? `<tr><td>Technolog</td><td>${renderChips(s.technolog)}</td></tr>` : ''}
-      ${s.priprarar.length ? `<tr><td>Přípravář</td><td>${renderChips(s.priprarar)}</td></tr>` : ''}
+      ${s.technolog && s.technolog.length ? `<tr><td>Technolog</td><td>${renderChips(s.technolog)}</td></tr>` : ''}
+      ${s.priprarar && s.priprarar.length ? `<tr><td>Přípravář</td><td>${renderChips(s.priprarar)}</td></tr>` : ''}
       <tr><td>Zahájení</td><td>${fmtDate(s.start)}</td></tr>
       <tr><td>Dokončení</td><td style="${deadlineStyle(s.deadline, s.status)}">${fmtDate(s.deadline)}</td></tr>
       ${s.duration ? `<tr><td>Doba výst.</td><td>${s.duration} dní</td></tr>` : ''}
-      ${optRow('Zprac. PDPS', s.zpracovatelPDPS)}
-      ${optRow('Projektant', s.projektantRDS)}
-      ${s.kd ? `<tr><td>KD</td><td style="font-size:11px;color:#64748b">${s.kd.replace(/<[^>]+>/g,'').substring(0,80)}…</td></tr>` : ''}
     </table>
     <div class="info-card-actions">
       ${teamsBtn}${spBtn}
-      <a class="card-btn btn-edit" href="${s.editUrl}" target="_blank">✏️ Upravit</a>
     </div>
   </div>`;
 }
@@ -421,7 +441,7 @@ function render() {
   filtered.forEach(s => {
     const marker = L.marker([s.lat, s.lng], {icon: makeIcon(s.status)})
       .addTo(map)
-      .bindPopup(buildPopup(s), {maxWidth: 330, minWidth: 260});
+      .bindPopup(buildPopup(s), {maxWidth: 330, minWidth: 260, autoPanPadding: [40,40], keepInView: false});
     marker.on('click', () => selectSite(s.id));
     markersMap[s.id] = marker;
 
