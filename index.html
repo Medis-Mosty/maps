@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mapa staveb</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Header ── */
+  #header { background: #1a3a5c; color: #fff; padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; border-bottom: 3px solid #e8a020; }
+  #header h1 { font-size: 15px; font-weight: 600; letter-spacing: .3px; }
+  #header-meta { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  #header-date { font-size: 12px; opacity: .65; white-space: nowrap; }
+  #refresh-btn { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 4px; cursor: pointer; transition: background .15s; }
+  #refresh-btn:hover { background: rgba(255,255,255,.22); }
+
+  /* ── Filter bar ── */
+  #filters { background: #fff; border-bottom: 1px solid #dde1e7; padding: 7px 14px; display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+  #filters label { font-size: 11px; color: #5a6473; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .filter-btn { font-size: 11px; font-weight: 600; border: 1.5px solid transparent; border-radius: 20px; padding: 3px 11px; cursor: pointer; transition: all .15s; background: #f0f2f5; color: #4a5568; }
+  .filter-btn.active                                  { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+  .filter-btn[data-status="Soutěž (Tender)"].active  { background: #1e40af; border-color: #1e40af; }
+  .filter-btn[data-status="Příprava"].active         { background: #b45309; border-color: #b45309; }
+  .filter-btn[data-status="Realizace"].active        { background: #1a6640; border-color: #1a6640; }
+  .filter-btn[data-status="Záruka"].active           { background: #9d174d; border-color: #9d174d; }
+  .filter-btn[data-status="Uzavřeno"].active         { background: #374151; border-color: #374151; }
+  #search-input { margin-left: auto; border: 1.5px solid #dde1e7; border-radius: 20px; padding: 4px 12px; font-size: 12px; outline: none; width: 180px; color: #1a202c; }
+  #search-input:focus { border-color: #1a3a5c; }
+
+  /* ── Main layout ── */
+  #main { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  #sidebar { width: 270px; flex-shrink: 0; background: #fff; border-right: 1px solid #dde1e7; display: flex; flex-direction: column; overflow: hidden; }
+  #sidebar-count { font-size: 10px; color: #8492a6; padding: 8px 12px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid #f0f2f5; flex-shrink: 0; }
+  #sidebar-list { flex: 1; overflow-y: auto; }
+  .sidebar-item { padding: 9px 12px; border-bottom: 1px solid #f0f2f5; cursor: pointer; transition: background .12s; }
+  .sidebar-item:hover, .sidebar-item.selected { background: #eef3fa; }
+  .sidebar-item-name { font-size: 12px; font-weight: 600; color: #1a202c; line-height: 1.3; margin-bottom: 3px; }
+  .sidebar-item-meta { font-size: 11px; color: #718096; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .sidebar-item-ipos { font-size: 10px; color: #8492a6; font-family: monospace; }
+
+  /* ── Map ── */
+  #map { flex: 1; z-index: 0; }
+
+  /* ── Overlay ── */
+  #overlay { position: absolute; inset: 0; background: rgba(240,242,245,.93); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; gap: 14px; }
+  #overlay.hidden { display: none; }
+  .spinner { width: 36px; height: 36px; border: 3px solid #dde1e7; border-top-color: #1a3a5c; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #overlay-msg { font-size: 13px; color: #4a5568; font-weight: 500; text-align: center; max-width: 340px; line-height: 1.5; }
+  #overlay-detail { font-size: 11px; color: #8492a6; max-width: 380px; text-align: center; line-height: 1.6; }
+  #retry-btn { background: #1a3a5c; color: #fff; border: none; border-radius: 5px; padding: 8px 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: none; }
+  #retry-btn:hover { background: #14304e; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: .3px; border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
+  .badge-tender   { background: #dbeafe; color: #1e40af; }
+  .badge-priprava { background: #fef3c7; color: #92400e; }
+  .badge-realizace{ background: #d1fae5; color: #065f46; }
+  .badge-zaruka   { background: #fce7f3; color: #9d174d; }
+  .badge-uzavreno { background: #e5e7eb; color: #374151; }
+
+  /* ── Investor tag ── */
+  .inv-tag { display: inline-block; font-size: 9px; font-weight: 700; border-radius: 3px; padding: 1px 5px; background: #e5e7eb; color: #374151; }
+  .inv-rsd  { background: #dbeafe; color: #1e40af; }
+  .inv-ksus { background: #d1fae5; color: #065f46; }
+  .inv-sdruzeni { background: #fef3c7; color: #92400e; }
+
+  /* ── Person chips ── */
+  .person-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .person-chip { display: inline-flex; align-items: center; gap: 4px; background: #f0f2f5; border-radius: 20px; padding: 2px 7px 2px 2px; font-size: 11px; color: #1a202c; white-space: nowrap; }
+  .person-avatar { width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ── Leaflet popup ── */
+  .leaflet-popup-content-wrapper { padding: 0 !important; border-radius: 8px !important; box-shadow: 0 4px 24px rgba(0,0,0,.2) !important; overflow: hidden; }
+  .leaflet-popup-content { margin: 0 !important; }
+  .leaflet-popup-tip-container { display: none; }
+
+  /* ── Info card ── */
+  .info-card { background: #fff; border-radius: 8px; padding: 14px 16px; min-width: 260px; max-width: 310px; font-family: 'Segoe UI', system-ui, sans-serif; border-top: 3px solid #e8a020; position: relative; }
+  .info-card-close { position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 15px; cursor: pointer; color: #a0aec0; }
+  .info-card-close:hover { color: #1a3a5c; }
+  .info-card-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; padding-right: 18px; }
+  .info-card-title { font-size: 13px; font-weight: 700; color: #1a202c; line-height: 1.35; flex: 1; }
+  .info-card table { width: 100%; border-collapse: collapse; }
+  .info-card td { font-size: 11.5px; padding: 3.5px 0; vertical-align: top; color: #4a5568; }
+  .info-card td:first-child { color: #8492a6; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: .4px; width: 85px; padding-right: 8px; padding-top: 5px; }
+  .info-card-actions { margin-top: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .card-btn { flex: 1; font-size: 11px; font-weight: 600; padding: 6px 8px; border-radius: 5px; border: none; cursor: pointer; text-decoration: none; text-align: center; display: inline-block; transition: opacity .15s; min-width: 75px; }
+  .card-btn:hover { opacity: .85; }
+  .btn-teams { background: #5b5fc7; color: #fff; }
+  .btn-sp    { background: #0078d4; color: #fff; }
+  .btn-edit  { background: #f0f2f5; color: #1a3a5c; border: 1px solid #dde1e7; }
+
+  /* ── Markers ── */
+  .site-marker { width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.9); }
+  .site-marker-inner { transform: rotate(45deg); font-size: 13px; line-height: 1; }
+  .m-tender   { background: #1e40af; }
+  .m-priprava { background: #d97706; }
+  .m-realizace{ background: #1a6640; }
+  .m-zaruka   { background: #9d174d; }
+  .m-uzavreno { background: #6b7280; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #f0f2f5; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    <polyline points="9 22 9 12 15 12 15 22"/>
+  </svg>
+  <h1>Přehled staveb — OZ MOSTY</h1>
+  <div id="header-meta">
+    <span id="header-date"></span>
+    <button id="refresh-btn" onclick="loadSites()">↻ Aktualizovat</button>
+  </div>
+</div>
+
+<div id="filters">
+  <label>Stav:</label>
+  <button class="filter-btn active" data-status="all">Vše</button>
+  <button class="filter-btn" data-status="Soutěž (Tender)">Soutěž</button>
+  <button class="filter-btn" data-status="Příprava">Příprava</button>
+  <button class="filter-btn" data-status="Realizace">Realizace</button>
+  <button class="filter-btn" data-status="Záruka">Záruka</button>
+  <button class="filter-btn" data-status="Uzavřeno">Uzavřeno</button>
+  <input type="text" id="search-input" placeholder="🔍  Hledat stavbu, IPOS, správce…" />
+</div>
+
+<div id="main" style="position:relative;">
+  <div id="sidebar">
+    <div id="sidebar-count">Načítám…</div>
+    <div id="sidebar-list"></div>
+  </div>
+  <div id="map"></div>
+  <div id="overlay">
+    <div class="spinner" id="spinner"></div>
+    <div id="overlay-msg">Načítám data ze seznamu…</div>
+    <div id="overlay-detail"></div>
+    <button id="retry-btn" onclick="loadSites()">Zkusit znovu</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════
+//  ★  CONFIGURATION
+// ════════════════════════════════════════════════════════════════════════
+const CONFIG = {
+  // Paste your Power Automate HTTP trigger URL here
+  flowUrl: "https://defaultfcd852a482db4c448307379e167644.89.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/3882cee51c1949f49bad460c99cf2add/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=e_8ikAS2JfuFDUuYQI585L_MLsLdokYX7TCI7_tUVKo",
+
+  // Used only for the "Upravit" edit link in popups
+  siteUrl:  "https://czmedis.sharepoint.com/sites/OZ_MOSTY",
+  listName: "NewTeamRequests"
+};
+
+// ════════════════════════════════════════════════════════════════════════
+//  STATUS → CSS class mapping (handles special chars in class names)
+// ════════════════════════════════════════════════════════════════════════
+const STATUS_CSS = {
+  'Soutěž (Tender)': 'tender',
+  'Příprava':        'priprava',
+  'Realizace':       'realizace',
+  'Záruka':          'zaruka',
+  'Uzavřeno':        'uzavreno'
+};
+const MARKER_EMOJI = {
+  tender: '📋', priprava: '📐', realizace: '🏗', zaruka: '🔍', uzavreno: '✓'
+};
+
+// ════════════════════════════════════════════════════════════════════════
+//  PERSON HELPERS
+// ════════════════════════════════════════════════════════════════════════
+const AVATAR_COLOURS = ['#1a3a5c','#1a6640','#b45309','#6b21a8','#0e7490','#9d174d','#065f46','#1e40af'];
+function avatarColour(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffffffff;
+  return AVATAR_COLOURS[Math.abs(h) % AVATAR_COLOURS.length];
+}
+function initials(name) {
+  return name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+function renderChips(persons) {
+  if (!persons || persons.length === 0) return '<span style="color:#8492a6">—</span>';
+  return `<div class="person-chips">${persons.map(p => {
+    const name = p.Title || p.Name || '?';
+    const email = p.EMail || p.Email || '';
+    const col = avatarColour(name);
+    return `<div class="person-chip">
+      <div class="person-avatar" style="background:${col}">${initials(name)}</div>
+      ${email ? `<a href="mailto:${email}" style="color:inherit;text-decoration:none" title="${email}">${name}</a>` : name}
+    </div>`;
+  }).join('')}</div>`;
+}
+function personNames(arr) {
+  return (arr || []).map(p => p.Title || '').join(' ').toLowerCase();
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  MAP INIT
+// ════════════════════════════════════════════════════════════════════════
+document.getElementById('header-date').textContent =
+  new Date().toLocaleDateString('cs-CZ', {day:'numeric', month:'long', year:'numeric'});
+
+const map = L.map('map', {zoomControl: true}).setView([49.8, 15.5], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom: 18
+}).addTo(map);
+
+// ════════════════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════════════════
+let SITES = [], activeFilter = 'all', searchQuery = '', selectedId = null, markersMap = {};
+
+// ════════════════════════════════════════════════════════════════════════
+//  OVERLAY
+// ════════════════════════════════════════════════════════════════════════
+function showLoading(msg = 'Načítám data ze seznamu…') {
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('overlay-msg').textContent = msg;
+  document.getElementById('overlay-detail').textContent = '';
+  document.getElementById('retry-btn').style.display = 'none';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+function showError(msg, detail = '') {
+  document.getElementById('spinner').style.display = 'none';
+  document.getElementById('overlay-msg').textContent = msg;
+  document.getElementById('overlay-detail').textContent = detail;
+  document.getElementById('retry-btn').style.display = 'inline-block';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+function hideOverlay() { document.getElementById('overlay').classList.add('hidden'); }
+
+// ════════════════════════════════════════════════════════════════════════
+//  FETCH FROM POWER AUTOMATE FLOW
+// ════════════════════════════════════════════════════════════════════════
+async function loadSites() {
+  showLoading();
+
+  if (CONFIG.flowUrl === 'PASTE_YOUR_POWER_AUTOMATE_URL_HERE') {
+    showError('Flow URL není nastavena.', 'Nahraďte PASTE_YOUR_POWER_AUTOMATE_URL_HERE skutečnou URL vaší Power Automate flow.');
+    return;
+  }
+
+  try {
+    const resp = await fetch(CONFIG.flowUrl, { method: 'GET', headers: {'Content-Type': 'application/json'} });
+
+    if (!resp.ok) {
+      showError('Chyba při volání flow (HTTP ' + resp.status + ')',
+        resp.status === 403 ? 'SAS klíč vypršel nebo je neplatný.' : 'Zkontrolujte, že flow je aktivní.');
+      return;
+    }
+
+    const json = await resp.json();
+    const raw  = Array.isArray(json) ? json : (json.sites || json.value || []);
+
+    SITES = raw.map(mapItem).filter(s => s.lat && s.lng && !isNaN(s.lat) && !isNaN(s.lng));
+
+    if (SITES.length === 0) {
+      showError('Žádné záznamy se souřadnicemi.', 'Zkontrolujte, že sloupce Latitude a Longitude jsou v seznamu vyplněny.');
+      return;
+    }
+    hideOverlay();
+    render();
+  } catch (err) {
+    showError('Nepodařilo se načíst data.', err.message);
+  }
+}
+
+// ── Map flow item → site object using REAL column internal names ──
+// Flow returns items with these keys (set in the PA Response body):
+//   Id, Nazev, StavZakazky, Zahajeni, Dokonceni, DobaVystavby, IPOS,
+//   Investor, Stavbyveduci[], Obsazeni[], Technolog[], VyrobniPriprarar[],
+//   AutorskyDozor, ZpracovatelPDPS, ProjektantRDS, RDSFirma,
+//   Latitude, Longitude, OdkazTeamsy, SharePointLink, KD
+function mapItem(item) {
+  function href(val) {
+    if (!val) return '#';
+    if (typeof val === 'object' && val.Url) return val.Url;
+    return String(val);
+  }
+  function ensureArray(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val;
+    return [val];
+  }
+  return {
+    id:               item.Id,
+    name:             item.Nazev          || item.Title || '(bez názvu)',
+    ipos:             item.IPOS           || '',
+    status:           item.StavZakazky   || '',
+    investor:         item.Investor       || '',
+    start:            item.Zahajeni       || null,
+    deadline:         item.Dokonceni      || null,
+    duration:         item.DobaVystavby   || null,
+    stavbyveduci:     ensureArray(item.Stavbyveduci),
+    obsazeni:         ensureArray(item.Obsazeni),
+    technolog:        ensureArray(item.Technolog),
+    priprarar:        ensureArray(item.VyrobniPriprarar),
+    autorDozor:       item.AutorskyDozor  || '',
+    zpracovatelPDPS:  item.ZpracovatelPDPS|| '',
+    projektantRDS:    item.ProjektantRDS  || '',
+    rdsFirma:         item.RDSFirma       || '',
+    lat:              parseFloat(item.Latitude),
+    lng:              parseFloat(item.Longitude),
+    teamsUrl:         href(item.OdkazTeamsy),
+    sharepointUrl:    href(item.SharePointLink),
+    kd:               item.KD             || '',
+    editUrl: `${CONFIG.siteUrl}/lists/${CONFIG.listName}/DispForm.aspx?ID=${item.Id}`
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  MARKER
+// ════════════════════════════════════════════════════════════════════════
+function makeIcon(status) {
+  const css  = STATUS_CSS[status] || 'priprava';
+  const emoji = MARKER_EMOJI[css] || '🏗';
+  return L.divIcon({
+    className: '',
+    html: `<div class="site-marker m-${css}"><div class="site-marker-inner">${emoji}</div></div>`,
+    iconSize: [32,32], iconAnchor: [16,32], popupAnchor: [0,-34]
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════════════════
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('cs-CZ', {day:'numeric', month:'numeric', year:'numeric'});
+}
+function deadlineStyle(iso, status) {
+  const done = status === 'Uzavřeno' || status === 'Záruka';
+  if (!iso || done) return 'color:#6b7280';
+  const days = (new Date(iso) - new Date()) / 86400000;
+  if (days < 0)   return 'color:#991b1b;font-weight:700';
+  if (days < 60)  return 'color:#b45309;font-weight:700';
+  if (days < 120) return 'color:#d97706';
+  return 'color:#1a202c';
+}
+function badgeClass(status) { return 'badge badge-' + (STATUS_CSS[status] || 'priprava'); }
+function invClass(investor) {
+  if (!investor) return 'inv-tag';
+  if (investor.includes('ŘSD'))  return 'inv-tag inv-rsd';
+  if (investor.includes('KSÚS')) return 'inv-tag inv-ksus';
+  if (investor.includes('dru'))  return 'inv-tag inv-sdruzeni';
+  return 'inv-tag';
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  POPUP
+// ════════════════════════════════════════════════════════════════════════
+function buildPopup(s) {
+  const optRow = (label, val) => val ? `<tr><td>${label}</td><td>${val}</td></tr>` : '';
+  const teamsBtn = s.teamsUrl !== '#'
+    ? `<a class="card-btn btn-teams" href="${s.teamsUrl}" target="_blank">📋 Teams</a>` : '';
+  const spBtn = s.sharepointUrl !== '#'
+    ? `<a class="card-btn btn-sp" href="${s.sharepointUrl}" target="_blank">📁 SharePoint</a>` : '';
+
+  return `<div class="info-card">
+    <button class="info-card-close"
+      onclick="this.closest('.leaflet-popup').querySelector('.leaflet-popup-close-button').click()">✕</button>
+    <div class="info-card-header">
+      <div class="info-card-title">${s.name}</div>
+    </div>
+    <table>
+      ${optRow('č. IPOS', s.ipos ? `<span style="font-family:monospace;font-size:11px">${s.ipos}</span>` : '')}
+      <tr><td>Stav</td><td><span class="${badgeClass(s.status)}">${s.status || '—'}</span></td></tr>
+      ${optRow('Investor', s.investor ? `<span class="${invClass(s.investor)}">${s.investor}</span>` : '')}
+      <tr><td>Stavbyvedoucí</td><td>${renderChips(s.stavbyveduci)}</td></tr>
+      ${s.technolog.length ? `<tr><td>Technolog</td><td>${renderChips(s.technolog)}</td></tr>` : ''}
+      ${s.priprarar.length ? `<tr><td>Přípravář</td><td>${renderChips(s.priprarar)}</td></tr>` : ''}
+      <tr><td>Zahájení</td><td>${fmtDate(s.start)}</td></tr>
+      <tr><td>Dokončení</td><td style="${deadlineStyle(s.deadline, s.status)}">${fmtDate(s.deadline)}</td></tr>
+      ${s.duration ? `<tr><td>Doba výst.</td><td>${s.duration} dní</td></tr>` : ''}
+      ${optRow('Zprac. PDPS', s.zpracovatelPDPS)}
+      ${optRow('Projektant', s.projektantRDS)}
+      ${s.kd ? `<tr><td>KD</td><td style="font-size:11px;color:#64748b">${s.kd.replace(/<[^>]+>/g,'').substring(0,80)}…</td></tr>` : ''}
+    </table>
+    <div class="info-card-actions">
+      ${teamsBtn}${spBtn}
+      <a class="card-btn btn-edit" href="${s.editUrl}" target="_blank">✏️ Upravit</a>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════════════════════
+function render() {
+  Object.values(markersMap).forEach(m => map.removeLayer(m));
+  markersMap = {};
+
+  const q = searchQuery.toLowerCase();
+  const filtered = SITES.filter(s => {
+    const statusOk = activeFilter === 'all' || s.status === activeFilter;
+    const searchOk = !q ||
+      s.name.toLowerCase().includes(q) ||
+      s.ipos.toLowerCase().includes(q) ||
+      personNames(s.stavbyveduci).includes(q) ||
+      personNames(s.obsazeni).includes(q) ||
+      personNames(s.technolog).includes(q) ||
+      (s.investor || '').toLowerCase().includes(q);
+    return statusOk && searchOk;
+  });
+
+  document.getElementById('sidebar-count').textContent = `${filtered.length} z ${SITES.length} staveb`;
+  document.getElementById('sidebar-list').innerHTML = '';
+
+  filtered.forEach(s => {
+    const marker = L.marker([s.lat, s.lng], {icon: makeIcon(s.status)})
+      .addTo(map)
+      .bindPopup(buildPopup(s), {maxWidth: 330, minWidth: 260});
+    marker.on('click', () => selectSite(s.id));
+    markersMap[s.id] = marker;
+
+    const item = document.createElement('div');
+    item.className = 'sidebar-item' + (s.id === selectedId ? ' selected' : '');
+    item.dataset.id = s.id;
+    item.innerHTML = `
+      <div class="sidebar-item-name">${s.name}</div>
+      <div class="sidebar-item-meta">
+        <span class="sidebar-item-ipos">${s.ipos || ''}</span>
+        <span class="${badgeClass(s.status)}">${s.status || '—'}</span>
+      </div>`;
+    item.addEventListener('click', () => selectSite(s.id));
+    document.getElementById('sidebar-list').appendChild(item);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  SELECT
+// ════════════════════════════════════════════════════════════════════════
+function selectSite(id) {
+  selectedId = id;
+  const s = SITES.find(x => x.id === id);
+  if (!s) return;
+  document.querySelectorAll('.sidebar-item').forEach(el =>
+    el.classList.toggle('selected', parseInt(el.dataset.id) === id));
+  map.setView([s.lat, s.lng], Math.max(map.getZoom(), 10), {animate: true});
+  const m = markersMap[id];
+  if (m) setTimeout(() => m.openPopup(), 300);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  FILTERS & SEARCH
+// ════════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.status;
+    render();
+  });
+});
+document.getElementById('search-input').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+// ════════════════════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════════════════════
+loadSites();
+</script>
+</body>
+</html>
